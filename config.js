@@ -13,7 +13,7 @@ window.JARVIS_CONFIG = {
   // ૩. Supabase કનેક્શન
   // તમારી Publishable Key અહીં પહેલેથી ઉમેરી દીધી છે.
   // Project URL (દા.ત. https://xxxx.supabase.co) અહીં અથવા ⚙️ Settings માં ઉમેરો.
-  supabaseUrl: "YOUR_SUPABASE_PROJECT_URL",
+  supabaseUrl: "AQ.Ab8RN6JFtFb5t39KM9Zz13jnNq8SVrqfQ88yf9iDMI1eNqZfCw",
   supabasePublishableKey: "sb_publishable_L7w61xKrMvBt4bY_URUkAg_D0nNo6J8",
 
   // ૪. તમારી પ્રોફાઈલ અને જાણીતી વિગતો (Filter 2 આનો ઉપયોગ કરીને જવાબ સેટ કરે છે)
