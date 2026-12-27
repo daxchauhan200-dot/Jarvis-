@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JARVIS — Live AI & Bluetooth Assistant</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b31;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Noto Sans Gujarati", system-ui, sans-serif;
+      background: radial-gradient(circle at top right, #162246, var(--bg) 55%);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: rgba(19, 27, 49, 0.9);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      backdrop-filter: blur(8px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .badges { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .badge.ok { color: #86efac; border-color: rgba(34,197,94,0.4); }
+    .badge.warn { color: #fde68a; border-color: rgba(245,158,11,0.4); }
+    .btn {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--text);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .btn:hover { background: rgba(56, 189, 248, 0.28); }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border: none; color: #050a18; font-weight: 600; }
+    #quickbar {
+      display: flex;
+      gap: 8px;
+      padding: 8px 20px;
+      background: rgba(11, 16, 32, 0.6);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      overflow-x: auto;
+    }
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .msg {
+      max-width: 80%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+    }
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--panel);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    footer {
+      padding: 14px 20px;
+      background: rgba(19, 27, 49, 0.92);
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .composer {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    #input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: #0a1224;
+      color: var(--text);
+      font-size: 0.98rem;
+      outline: none;
+    }
+    #micBtn.listening { background: var(--err); border-color: var(--err); color: #fff; }
+    dialog {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 20px;
+      width: min(460px, 92vw);
+    }
+    dialog label { display: block; font-size: 0.85rem; color: var(--muted); margin: 10px 0 4px; }
+    dialog input, dialog select {
+      width: 100%; padding: 9px 11px; border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: #0a1224; color: var(--text);
+    }
+    dialog .row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="dot"></span> JARVIS AI</div>
+    <div class="badges">
+      <span id="btBadge" class="badge warn">Bluetooth: Checking...</span>
+      <span id="keyBadge" class="badge warn">API Key: Checking...</span>
+      <button class="btn" onclick="openSettings()">⚙️ Settings / API Key</button>
+    </div>
+  </header>
+
+  <div id="quickbar">
+    <button class="btn" onclick="sendBtCmd('STATUS')">📱 ફોન સ્ટેટસ</button>
+    <button class="btn" onclick="sendBtCmd('FLASH_ON')">🔦 Flash ON</button>
+    <button class="btn" onclick="sendBtCmd('FLASH_OFF')">🔦 Flash OFF</button>
+    <button class="btn" onclick="addHabitPrompt()">🧠 આદત યાદ રાખો</button>
+  </div>
+
+  <div id="chat">
+    <div class="msg bot">નમસ્તે! હું તમારો JARVIS AI છું. તમે ગુજરાતી કે અંગ્રેજીમાં ટાઈપ કરો અથવા 🎤 માઈક દબાવીને બોલો. (જો API Key હજી નાખી ન હોય, તો ઉપર <b>⚙️ Settings / API Key</b> પર ક્લિક કરો.)</div>
+  </div>
+
+  <footer>
+    <div class="composer">
+      <button id="micBtn" class="btn" title="Voice Input" onclick="toggleVoice()">🎤</button>
+      <input id="input" type="text" placeholder="ગુજરાતી અથવા અંગ્રેજીમાં કમાન્ડ લખો..." onkeydown="if(event.key==='Enter') sendMessage()" />
+      <button class="btn primary" onclick="sendMessage()">Send</button>
+    </div>
+  </footer>
+
+  <dialog id="settingsModal">
+    <h3>⚙️ Profile & Gemini API Key</h3>
+    <label>Gemini API Key (Google AI Studioમાંથી)</label>
+    <input id="cfgKey" type="password" placeholder="AIzaSy..." />
+    <label>તમારું નામ</label>
+    <input id="cfgName" type="text" placeholder="Boss" />
+    <label>પસંદગીની ભાષા</label>
+    <select id="cfgLang">
+      <option value="Gujarati">Gujarati (ગુજરાતી)</option>
+      <option value="English">English</option>
+      <option value="Hindi">Hindi (हिंदी)</option>
+    </select>
+    <label>Bluetooth Port (Windows: COM5 | Linux: /dev/rfcomm0)</label>
+    <input id="cfgPort" type="text" placeholder="COM5" />
+    <div class="row">
+      <button class="btn" onclick="document.getElementById('settingsModal').close()">Cancel</button>
+      <button class="btn primary" onclick="saveSettings()">Save</button>
+    </div>
+  </dialog>
+
+  <script>
+    const chat = document.getElementById('chat');
+    const input = document.getElementById('input');
+    const btBadge = document.getElementById('btBadge');
+    const keyBadge = document.getElementById('keyBadge');
+    let recognition = null;
+    let listening = false;
+
+    function addMsg(text, who) {
+      const div = document.createElement('div');
+      div.className = 'msg ' + who;
+      div.textContent = text;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      const clean = text.replace(/\[PHONE_CMD:[^\]]+\]/g, '').trim();
+      if (!clean) return;
+      const utt = new SpeechSynthesisUtterance(clean);
+      utt.lang = /[઀-૿]/.test(clean) ? 'gu-IN' : 'en-US';
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utt);
+    }
+
+    async function refreshStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        btBadge.textContent = data.bluetooth_connected
+          ? `Bluetooth: Connected (${data.bluetooth_port})`
+          : `Bluetooth: Waiting (${data.bluetooth_port})`;
+        btBadge.className = 'badge ' + (data.bluetooth_connected ? 'ok' : 'warn');
+
+        keyBadge.textContent = data.api_key_set ? 'API Key: Ready' : 'API Key: Not Set';
+        keyBadge.className = 'badge ' + (data.api_key_set ? 'ok' : 'warn');
+      } catch (e) {
+        btBadge.textContent = 'Server Offline';
+        btBadge.className = 'badge warn';
+      }
+    }
+
+    async function sendMessage() {
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      addMsg(text, 'user');
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text })
+        });
+        const data = await res.json();
+        const reply = data.reply || data.error || 'Error';
+        addMsg(reply, 'bot');
+        speakText(reply);
+      } catch (e) {
+        addMsg('⚠️ C++ સર્વર સાથે કનેક્શન નથી થઈ શક્યું.', 'bot');
+      }
+    }
+
+    async function sendBtCmd(cmd) {
+      try {
+        const res = await fetch('/api/bluetooth/cmd', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ command: cmd })
+        });
+        const data = await res.json();
+        addMsg(data.sent ? `✅ Phone Command Sent: ${cmd}` : `⚠️ Phone Bluetooth Connected નથી (${cmd}).`, 'bot');
+      } catch (e) {
+        addMsg('⚠️ Bluetooth command મોકલવામાં એરર.', 'bot');
+      }
+    }
+
+    async function addHabitPrompt() {
+      const habit = prompt('JARVIS ને તમારી કઈ આદત યાદ રાખવાનું કહેવું છે?');
+      if (!habit) return;
+      await fetch('/api/memory', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ habit })
+      });
+      addMsg(`🧠 યાદ રાખી લીધું: "${habit}"`, 'bot');
+    }
+
+    function openSettings() {
+      document.getElementById('settingsModal').showModal();
+    }
+
+    async function saveSettings() {
+      await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          gemini_api_key: document.getElementById('cfgKey').value.trim(),
+          user_name: document.getElementById('cfgName').value.trim(),
+          language: document.getElementById('cfgLang').value,
+          bt_port: document.getElementById('cfgPort').value.trim()
+        })
+      });
+      document.getElementById('settingsModal').close();
+      addMsg('✅ Settings & API Key સેવ થઈ ગયા છે!', 'bot');
+      refreshStatus();
+    }
+
+    function toggleVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        alert('તમારા બ્રાઉઝરમાં Voice Recognition સપોર્ટ નથી. Chrome અથવા Edge વાપરો.');
+        return;
+      }
+      if (!recognition) {
+        recognition = new SR();
+        recognition.lang = 'gu-IN';
+        recognition.interimResults = false;
+        recognition.onresult = (e) => {
+          input.value = e.results[0][0].transcript;
+          sendMessage();
+        };
+        recognition.onend = () => {
+          listening = false;
+          document.getElementById('micBtn').classList.remove('listening');
+        };
+      }
+      if (listening) {
+        recognition.stop();
+      } else {
+        listening = true;
+        document.getElementById('micBtn').classList.add('listening');
+        recognition.start();
+      }
+    }
+
+    refreshStatus();
+    setInterval(refreshStatus, 4000);
+  </script>
+</body>
+</html>

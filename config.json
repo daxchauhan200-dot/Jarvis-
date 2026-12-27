@@ -1,0 +1,24 @@
+{
+  "gemini_api_key": "YOUR_GEMINI_API_KEY_HERE",
+  "gemini_model": "gemini-2.5-flash",
+  "server_port": 8080,
+  "bluetooth": {
+    "enabled": true,
+    "phone_name": "My_Android_Phone",
+    "phone_mac_address": "00:00:00:00:00:00",
+    "windows_com_port": "COM5",
+    "linux_rfcomm_device": "/dev/rfcomm0",
+    "baud_rate": 9600,
+    "auto_reconnect_seconds": 5
+  },
+  "user_profile": {
+    "name": "Boss",
+    "preferred_language": "Gujarati",
+    "assistant_name": "JARVIS",
+    "personality": "Smart, loyal, proactive, concise, responds naturally in Gujarati or English matching the user.",
+    "custom_habits": [
+      "Prefer clear step-by-step explanations.",
+      "Always confirm before making sensitive phone actions (calls, messages, deletes)."
+    ]
+  }
+}
