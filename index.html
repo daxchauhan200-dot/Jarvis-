@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JARVIS</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- 1. Password Lock Screen (Default: 2512) -->
+  <div id="lockScreen" class="lock-screen">
+    <form class="lock-card" id="lockForm">
+      <div class="lock-orb"></div>
+      <h1>JARVIS</h1>
+      <p>ખોલવા માટે તમારો પાસવર્ડ નાખો</p>
+      <input id="pinInput" class="lock-input" type="password" inputmode="numeric" placeholder="••••" autocomplete="off" autofocus />
+      <div id="lockError" class="lock-error"></div>
+      <button class="btn-primary" style="width:100%;" type="submit">Unlock</button>
+    </form>
+  </div>
+
+  <!-- 2. Main Clean Live Chat Interface -->
+  <div id="app" class="app hidden">
+    <header>
+      <div class="brand">
+        <span id="statusDot" class="status-dot"></span>
+        <span>JARVIS</span>
+      </div>
+      <div class="header-actions">
+        <button id="lockBtn" class="icon-btn" title="Lock JARVIS">🔒</button>
+        <button id="settingsBtn" class="icon-btn" title="Settings">⚙️</button>
+      </div>
+    </header>
+
+    <main class="chat-wrap" id="chatWrap">
+      <div class="chat" id="chat">
+        <div class="welcome" id="welcomeBox">
+          <h2>નમસ્તે! હું JARVIS છું</h2>
+          <p>તમે ગુજરાતી કે અંગ્રેજીમાં લાઈવ ચેટ કરો અથવા માઈક દબાવીને બોલો.<br/>API Key, Supabase, Bluetooth અને Filters ઉપરના ⚙️ બટનમાં છે.</p>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="composer">
+        <button id="micBtn" class="icon-btn" title="Voice Input" type="button">🎤</button>
+        <input id="msgInput" type="text" placeholder="JARVIS ને કંઈ પણ પૂછો..." autocomplete="off" />
+        <button id="sendBtn" class="btn-primary" type="button">Send</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 3. All Settings Drawer (Simple, Organized, Zero Clutter) -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h3>⚙️ Settings & Account</h3>
+        <button id="closeDrawerBtn" class="icon-btn" type="button">✕</button>
+      </div>
+
+      <div class="section">
+        <h4>Gemini AI</h4>
+        <label class="field">Gemini API Key</label>
+        <input id="cfgGeminiKey" class="ctrl" type="password" placeholder="AIzaSy..." />
+        <label class="field">Model</label>
+        <input id="cfgModel" class="ctrl" type="text" placeholder="gemini-2.5-flash" />
+      </div>
+
+      <div class="section">
+        <h4>Supabase Database</h4>
+        <label class="field">Project URL (Settings → API માંથી)</label>
+        <input id="cfgSupaUrl" class="ctrl" type="text" placeholder="https://xxxx.supabase.co" />
+        <label class="field">Publishable Key</label>
+        <input id="cfgSupaKey" class="ctrl" type="text" placeholder="sb_publishable_..." />
+        <div id="supaStatus" class="status-line"></div>
+      </div>
+
+      <div class="section">
+        <h4>Dual Privacy & Brain Filters</h4>
+        <label class="toggle-row">
+          <span>Filter 1 — API માં પર્સનલ ડેટા રોકો</span>
+          <input id="cfgFilter1" type="checkbox" />
+        </label>
+        <label class="toggle-row">
+          <span>Filter 2 — મારા મગજ મુજબ જવાબ સેટ કરો</span>
+          <input id="cfgFilter2" type="checkbox" />
+        </label>
+      </div>
+
+      <div class="section">
+        <h4>Profile & Memory</h4>
+        <label class="field">તમારું નામ</label>
+        <input id="cfgName" class="ctrl" type="text" />
+        <label class="field">પસંદગીની ભાષા</label>
+        <select id="cfgLang" class="ctrl">
+          <option value="Gujarati">Gujarati (ગુજરાતી)</option>
+          <option value="English">English</option>
+          <option value="Hindi">Hindi (हिंदी)</option>
+        </select>
+        <label class="field">નવી આદત / યાદ રાખવા જેવી વાત</label>
+        <div class="row-gap">
+          <input id="newHabitInput" class="ctrl" type="text" placeholder="દા.ત. ટૂંકા જવાબ આપજે" style="flex:1;" />
+          <button id="addHabitBtn" class="btn-secondary" type="button">Add</button>
+        </div>
+        <div id="habitCount" class="status-line"></div>
+      </div>
+
+      <div class="section">
+        <h4>Bluetooth Bridge</h4>
+        <div class="row-gap">
+          <button id="btConnectBtn" class="btn-secondary" type="button">Connect Device</button>
+          <button id="btStatusBtn" class="btn-secondary" type="button">Send STATUS</button>
+        </div>
+        <div id="btStatus" class="status-line">Not connected</div>
+      </div>
+
+      <div class="section">
+        <h4>Security</h4>
+        <label class="field">Lock Password</label>
+        <input id="cfgPassword" class="ctrl" type="password" placeholder="2512" />
+      </div>
+
+      <div class="row-gap" style="margin-top:8px;">
+        <button id="saveSettingsBtn" class="btn-primary" style="flex:1;" type="button">Save All</button>
+        <button id="clearChatBtn" class="btn-secondary" type="button">Clear Chat</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="filters.js"></script>
+  <script src="storage.js"></script>
+  <script src="bluetooth.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
